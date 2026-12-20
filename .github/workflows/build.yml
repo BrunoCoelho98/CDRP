@@ -10,7 +10,7 @@ jobs:
   build:
     runs-on: windows-latest
     permissions:
-      contents: write # to attach CDRP.exe to releases
+      contents: write # to create releases
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +29,34 @@ jobs:
           name: CDRP-win-x64
           path: publish/CDRP.exe
 
-      - name: Release
+      # On master, publish a release for the <Version> in CDRP.csproj the first time it appears.
+      - name: Check for a new version
+        id: version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content CDRP/CDRP.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $tag = "v$version"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          $exists = $LASTEXITCODE -eq 0
+          $global:LASTEXITCODE = 0
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "new=$(-not $exists)".ToLower() >> $env:GITHUB_OUTPUT
+          Write-Host "$tag already released: $exists"
+
+      - name: Release new version
+        if: steps.version.outputs.new == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: CDRP ${{ steps.version.outputs.tag }}
+          files: publish/CDRP.exe
+          generate_release_notes: true
+
+      - name: Release tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
