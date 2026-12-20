@@ -125,6 +125,11 @@ dotnet publish CDRP/CDRP.csproj -c Release -r win-x64 --self-contained true -o p
 
 Or open `CDRP.sln` in Visual Studio 2022.
 
+### Releasing
+
+Raise `<Version>` in `CDRP/CDRP.csproj` and merge to `master`: the *Build* workflow creates the
+`v<version>` tag and a GitHub release with `CDRP.exe` attached, once per version.
+
 ### Project layout
 
 | Project | Contents |
