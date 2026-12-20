@@ -22,9 +22,17 @@ public class TextUtilTests
     [Theory]
     [InlineData("Summer Pockets", "summer pockets", 1.0)]
     [InlineData("Fate/stay night", "Fate stay night", 1.0)]
-    [InlineData("Umineko", "Umineko no Naku Koro ni", 0.9)]
-    public void Similarity_exact_and_contains(string a, string b, double expected) =>
+    public void Similarity_exact(string a, string b, double expected) =>
         Assert.Equal(expected, TextUtil.Similarity(a, b), 3);
+
+    [Fact]
+    public void Similarity_of_contained_title_depends_on_coverage()
+    {
+        var partial = TextUtil.Similarity("Umineko", "Umineko no Naku Koro ni");
+        Assert.InRange(partial, 0.7, 0.8);
+        Assert.True(TextUtil.Similarity("Summer Pockets", "Summer Pockets!") > 0.95);
+        Assert.True(TextUtil.Similarity("Untitled", "Untitled - Notepad - very long window title") < 0.75);
+    }
 
     [Fact]
     public void Similarity_is_low_for_unrelated_titles()

@@ -77,9 +77,10 @@ public static partial class TextUtil
     }
 
     /// <summary>
-    /// Similarity of two titles in [0, 1]: 1 when equal after folding, 0.9 when one
-    /// contains the other, otherwise the Dice coefficient of character bigrams
-    /// (works for both Latin and Japanese titles).
+    /// Similarity of two titles in [0, 1]: 1 when equal after folding; when one contains
+    /// the other, 0.6 to 1 depending on how much of the longer one it covers ("Umineko" in
+    /// "Umineko no Naku Koro ni" ≈ 0.75); otherwise the Dice coefficient of character
+    /// bigrams (works for both Latin and Japanese titles).
     /// </summary>
     public static double Similarity(string? a, string? b)
     {
@@ -90,8 +91,9 @@ public static partial class TextUtil
         if (x == y)
             return 1;
         var shorter = Math.Min(x.Length, y.Length);
+        var longer = Math.Max(x.Length, y.Length);
         if (shorter >= 4 && (x.Contains(y, StringComparison.Ordinal) || y.Contains(x, StringComparison.Ordinal)))
-            return 0.9;
+            return 0.6 + 0.4 * shorter / longer;
         if (x.Length < 2 || y.Length < 2)
             return 0;
 
