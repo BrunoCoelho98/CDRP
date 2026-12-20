@@ -1,28 +1,210 @@
-﻿<Window x:Class="CDRP.MainWindow"
+<Window x:Class="CDRP.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:CDRP"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="223" Width="617">
-    <Grid Margin="-32,0,0,5">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="77*"/>
-            <RowDefinition Height="65*"/>
-        </Grid.RowDefinitions>
-        <Button Click="Button_Click" Width="128" Height="52" Margin="479,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Grid.Row="1">Update</Button>
-        <TextBlock Text="Choose Icon (TODO):" Margin="62,14,-42,0" VerticalAlignment="Top" FontWeight="Bold"/>
-        <!-- Caixa de texto para mostrar o jogo que está sendo lido -->
-        <TextBlock Text="Current Game:" Margin="360,10,4,0" VerticalAlignment="Top" FontWeight="Bold" Height="20"/>
-        <TextBox Name="CurrentGameTextBox" Margin="360,40,10,0" VerticalAlignment="Top" Height="30" IsReadOnly="False"/>
-        <ComboBox Name="IconComboBox" Margin="62,40,335,0" VerticalAlignment="Top" Height="30">
-            <!-- Adicione os ícones disponíveis aqui -->
-            <ComboBoxItem Content="Icon1" />
-            <ComboBoxItem Content="Icon2" />
-            <ComboBoxItem Content="Icon3" />
-        </ComboBox>
-        <!-- Caixa de texto mostrando há quanto tempo o jogo está rodando -->
+        Title="CDRP - Custom Discord Rich Presence"
+        Width="860" Height="620" MinWidth="720" MinHeight="520"
+        Background="{StaticResource Bg}"
+        Icon="CDRP_icon.ico"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="{StaticResource Bg}"/>
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelLight}"/>
+        </Style>
+    </Window.Resources>
 
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Now playing -->
+        <Border Background="{StaticResource Panel}" CornerRadius="8" Padding="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Width="128" Height="128" CornerRadius="8" Background="{StaticResource Bg}" ClipToBounds="True">
+                    <Image x:Name="CoverImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Label}" Margin="0,0,0,2" Text="NOW PLAYING"/>
+                    <TextBlock x:Name="GameNameText" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="No game detected"/>
+                    <TextBlock x:Name="StatusText" Margin="0,4,0,0" FontWeight="SemiBold" Foreground="{StaticResource Muted}"
+                               Text="Open a game and it will show up here."/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Style="{StaticResource Label}" Margin="0" Text="SESSION"/>
+                            <TextBlock x:Name="SessionPlayedText" FontSize="15" Text="–"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Style="{StaticResource Label}" Margin="0" Text="PAUSED"/>
+                            <TextBlock x:Name="SessionPausedText" FontSize="15" Text="–"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Style="{StaticResource Label}" Margin="0" Text="TOTAL"/>
+                            <TextBlock x:Name="TotalPlayedText" FontSize="15" Text="–"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock x:Name="SourceText" Style="{StaticResource MutedText}" Margin="0,10,0,0" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                    <Button x:Name="HidePresenceButton" Style="{StaticResource Secondary}" Margin="0" Click="HidePresence_Click" Content="Hide from Discord"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Margin="0,16,0,0" Background="{StaticResource Panel}" BorderThickness="0" Padding="16">
+
+            <!-- Add game -->
+            <TabItem Header="Add game">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                       Text="Pick the game's window, adjust the details and add it. Most games on Steam, in Discord's database or on VNDB are recognised automatically; add the ones that are not."/>
+                            <DockPanel Margin="0,10,0,4">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Secondary}" Margin="0" Padding="10,2" Click="RefreshWindows_Click" Content="Refresh"/>
+                                <TextBlock Style="{StaticResource Label}" Margin="0" VerticalAlignment="Center" Text="OPEN WINDOWS"/>
+                            </DockPanel>
+                            <ListBox x:Name="WindowsList" Height="210" SelectionChanged="WindowsList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="2">
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ProcessName}" FontSize="11" Foreground="{StaticResource Muted}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,4" Text="NAME SHOWN ON DISCORD"/>
+                            <TextBox x:Name="NameBox"/>
+
+                            <CheckBox x:Name="UseProcessCheck" Margin="0,12,0,4" IsChecked="True" Content="Match process name"/>
+                            <TextBox x:Name="ProcessBox"/>
+
+                            <CheckBox x:Name="UseTitleCheck" Margin="0,12,0,4" Content="Match window title containing"/>
+                            <TextBox x:Name="TitleBox"/>
+
+                            <TextBlock Style="{StaticResource Label}" Text="IMAGE (optional)"/>
+                            <TextBox x:Name="IconBox" ToolTip="An image URL (https://…) or the name of an image uploaded to your Discord application. Leave empty to use the Steam/VNDB cover when there is one."/>
+                            <TextBlock x:Name="AssetsHint" Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+
+                            <TextBlock Style="{StaticResource Label}" Text="VNDB ID (optional, e.g. v20424)"/>
+                            <TextBox x:Name="VndbBox"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                <Button Click="AddGame_Click" Content="Add game"/>
+                                <Button Style="{StaticResource Secondary}" Click="OpenGamesFile_Click" Content="Edit games.json"/>
+                            </StackPanel>
+                            <TextBlock x:Name="AddStatusText" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource Green}"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Library / stats -->
+            <TabItem Header="Library">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="SourcesText" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="GamesErrorText" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource Yellow}" Visibility="Collapsed"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,12">
+                            <Button x:Name="RefreshDbButton" Style="{StaticResource Secondary}" Click="RefreshDatabase_Click" Content="Update Discord game database"/>
+                            <Button Style="{StaticResource Secondary}" Click="OpenDataFolder_Click" Content="Open data folder"/>
+                        </StackPanel>
+                        <Grid Margin="4,0,4,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="130"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Margin="0" Text="GAME"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource Label}" Margin="0" Text="PLAYED"/>
+                            <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="0" Text="SESSIONS"/>
+                            <TextBlock Grid.Column="3" Style="{StaticResource Label}" Margin="0" Text="LAST PLAYED"/>
+                        </Grid>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="StatsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource Bg}" CornerRadius="4" Padding="4,6" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="130"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Played}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Sessions}"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding LastPlayed}" Foreground="{StaticResource Muted}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Settings -->
+            <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,4" Text="RECOGNISE GAMES FROM"/>
+                            <CheckBox x:Name="UseSteamCheck" Content="My Steam library"/>
+                            <CheckBox x:Name="UseDiscordDbCheck" Content="Discord's database of games"/>
+                            <CheckBox x:Name="UseVndbCheck" Content="VNDB (visual novels)"/>
+
+                            <TextBlock Style="{StaticResource Label}" Text="ON DISCORD"/>
+                            <CheckBox x:Name="ShowPausedCheck" Content="Show &quot;Paused&quot; when the game is not focused"/>
+                            <CheckBox x:Name="ShowButtonsCheck" Content="Show a button to the game's Steam/VNDB page"/>
+                            <CheckBox x:Name="HideSuggestiveCheck" Content="Hide suggestive VNDB covers"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,4" Text="APP"/>
+                            <CheckBox x:Name="StartWithWindowsCheck" Content="Start with Windows"/>
+                            <CheckBox x:Name="StartMinimizedCheck" Content="Start minimized"/>
+                            <CheckBox x:Name="MinimizeToTrayCheck" Content="Keep running in the tray when closed"/>
+
+                            <TextBlock Style="{StaticResource Label}" Text="DISCORD APPLICATION ID"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,2" Click="ApplyClientId_Click" Content="Apply"/>
+                                <TextBox x:Name="ClientIdBox"/>
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Use your own application (discord.com/developers) to upload your own images. Leave as is to use CDRP's."/>
+                            <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}" FontSize="11" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>
