@@ -5,6 +5,10 @@ VisualStudioVersion = 17.11.35111.106
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CDRP", "CDRP\CDRP.csproj", "{B411BCA2-298D-4E37-8312-1F7C877FB9C5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CDRP.Core", "CDRP.Core\CDRP.Core.csproj", "{BDF6378C-9998-40C3-AF58-8AC819116E50}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CDRP.Tests", "CDRP.Tests\CDRP.Tests.csproj", "{4FADE468-49E6-48CA-8040-A57F3BA29B81}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{B411BCA2-298D-4E37-8312-1F7C877FB9C5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B411BCA2-298D-4E37-8312-1F7C877FB9C5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B411BCA2-298D-4E37-8312-1F7C877FB9C5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BDF6378C-9998-40C3-AF58-8AC819116E50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BDF6378C-9998-40C3-AF58-8AC819116E50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BDF6378C-9998-40C3-AF58-8AC819116E50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BDF6378C-9998-40C3-AF58-8AC819116E50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FADE468-49E6-48CA-8040-A57F3BA29B81}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FADE468-49E6-48CA-8040-A57F3BA29B81}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FADE468-49E6-48CA-8040-A57F3BA29B81}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FADE468-49E6-48CA-8040-A57F3BA29B81}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
